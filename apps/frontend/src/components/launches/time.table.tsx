@@ -15,6 +15,11 @@ import { sortBy } from 'lodash';
 import { usePreventWindowUnload } from '@gitroom/react/helpers/use.prevent.window.unload';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
+import {
+  defaultBestTimes,
+  recommendedSlots,
+  slotToUtc,
+} from '@gitroom/helpers/utils/posting.slots';
 import clsx from 'clsx';
 import {
   TrashIcon,
@@ -35,23 +40,7 @@ const minutes = [...Array(60).keys()].map((i) => ({
 // Monday first; 0 is Sunday, like dayjs
 const weekdays = [1, 2, 3, 4, 5, 6, 0];
 
-// for channels whose provider has no bestTimes
-const defaultBestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [9, 12, 17] };
-
 type Slot = Integrations['time'][number];
-
-// A slot is stored in UTC: its minute of the UTC day and the UTC weekday it
-// starts on. The user picks them on their own clock, so a slot near midnight
-// can move a day either way.
-const toUtc = (day: number | undefined, minute: number, window?: number) => {
-  const utcMinute = minute - newDayjs().utcOffset();
-  const shift = Math.floor(utcMinute / 1440);
-  return {
-    time: ((utcMinute % 1440) + 1440) % 1440,
-    ...(day === undefined ? {} : { day: (day + shift + 7) % 7 }),
-    ...(window ? { window } : {}),
-  };
-};
 
 const toLocal = ({ time, day }: Slot) => {
   const minute = time + newDayjs().utcOffset();
@@ -122,21 +111,13 @@ export const TimeTable: FC<{
   const addHour = useCallback(() => {
     setCurrentTimes((prev) => [
       ...prev,
-      toUtc(day, hour * 60 + minute, slotWindow),
+      slotToUtc(day, hour * 60 + minute, newDayjs().utcOffset(), slotWindow),
     ]);
   }, [hour, minute, day, slotWindow]);
 
-  // the goal spread over the best days first, then their next best hours,
-  // each slot an hour long so every post gets its own minute
   const generate = useCallback(() => {
     setCurrentTimes(
-      [...Array(goal).keys()].map((i) =>
-        toUtc(
-          bestTimes.days[i % bestTimes.days.length],
-          bestTimes.hours[Math.floor(i / bestTimes.days.length)] * 60,
-          60
-        )
-      )
+      recommendedSlots(bestTimes, goal, newDayjs().utcOffset())
     );
   }, [goal, bestTimes]);
 
