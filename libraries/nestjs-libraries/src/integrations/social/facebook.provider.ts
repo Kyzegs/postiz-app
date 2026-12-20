@@ -344,6 +344,17 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    // the stored token is the page token, fetchPageInformation needs the user's
+    const { name, picture } = await (
+      await fetch(
+        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${integration.internalId}?fields=name,picture.type(large)&access_token=${integration.token}`
+      )
+    ).json();
+
+    return { name, picture: picture?.data?.url };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

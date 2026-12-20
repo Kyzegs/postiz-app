@@ -361,9 +361,33 @@ export class IntegrationService {
       return false;
     }
 
-    const profile = await this._integrationManager
-      .getSocialIntegration(integration.providerIdentifier)
-      .fetchProfile?.(integration)
+    const provider = this._integrationManager.getSocialIntegration(
+      integration.providerIdentifier
+    );
+    if (!provider.fetchProfile) {
+      return false;
+    }
+
+    // an expired token is refreshed first, like before loading analytics
+    if (
+      dayjs(integration.tokenExpiration).isBefore(dayjs()) &&
+      !provider.noRefreshBeforeCall
+    ) {
+      const refreshed = await this._refreshIntegrationService.refresh(
+        integration
+      );
+      if (!refreshed || !refreshed.accessToken) {
+        return false;
+      }
+      integration.token = refreshed.accessToken;
+
+      if (provider.refreshWait) {
+        await timer(10000);
+      }
+    }
+
+    const profile = await provider
+      .fetchProfile(integration)
       .catch((err) => {
         console.log('Failed to refresh channel profile:', id, err);
         return undefined;

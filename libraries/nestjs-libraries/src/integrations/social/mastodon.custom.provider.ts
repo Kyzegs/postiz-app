@@ -88,6 +88,13 @@ export class MastodonCustomProvider extends MastodonProvider {
     }
   }
 
+  override async fetchProfile(integration: Integration) {
+    return this.dynamicFetchProfile(
+      this.instanceUrl(integration),
+      integration.token
+    );
+  }
+
   override async post(
     id: string,
     accessToken: string,

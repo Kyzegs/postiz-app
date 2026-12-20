@@ -375,6 +375,15 @@ export class TiktokBusinessProvider
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { display_name, profile_image } = await this.fetchUserInformation(
+      integration.token,
+      integration.internalId
+    );
+
+    return { name: display_name, picture: profile_image };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(16);
 

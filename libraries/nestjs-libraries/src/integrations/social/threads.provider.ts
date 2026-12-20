@@ -125,6 +125,11 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, picture } = await this.fetchUserInfo(integration.token);
+    return { name, picture };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

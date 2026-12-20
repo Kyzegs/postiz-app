@@ -86,6 +86,28 @@ export class MastodonProvider extends SocialAbstract implements SocialProvider {
       username: '',
     };
   }
+
+  protected async dynamicFetchProfile(url: string, accessToken: string) {
+    const personalInformation = await (
+      await this.fetch(`${url}/api/v1/accounts/verify_credentials`, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      })
+    ).json();
+
+    return {
+      name: personalInformation.display_name || personalInformation.acct,
+      picture: personalInformation?.avatar,
+    };
+  }
+
+  async fetchProfile(integration: Integration) {
+    return this.dynamicFetchProfile(
+      process.env.MASTODON_URL || 'https://mastodon.social',
+      integration.token
+    );
+  }
   protected generateUrlDynamic(
     customUrl: string,
     state: string,

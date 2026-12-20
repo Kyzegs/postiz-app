@@ -314,6 +314,15 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, picture } = await this.fetchPageInformation(
+      integration.token,
+      { id: integration.internalId }
+    );
+
+    return { name, picture };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(7);
     const { client } = clientAndYoutube();

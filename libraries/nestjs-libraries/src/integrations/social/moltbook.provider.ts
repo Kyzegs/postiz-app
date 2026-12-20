@@ -38,6 +38,13 @@ export class MoltbookProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  // Moltbook agents have no avatar, so only the name is refreshed
+  async fetchProfile(integration: Integration) {
+    const profile = await this.getAgentProfile(integration.token);
+
+    return { name: profile.display_name || profile.name };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

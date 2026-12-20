@@ -47,6 +47,18 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    // the token holds the numeric chat id, internalId may be the @username
+    const chat = await telegramBot.getChat(integration.token);
+
+    return {
+      name: chat.title,
+      picture: chat?.photo?.big_file_id
+        ? await telegramBot.getFileLink(chat.photo.big_file_id)
+        : undefined,
+    };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(17);
     const word = makeSecureId(10);

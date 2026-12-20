@@ -51,6 +51,34 @@ export class HashnodeProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const {
+      data: {
+        me: { name, profilePicture },
+      },
+    } = await (
+      await fetch('https://gql-beta.hashnode.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `${integration.token}`,
+        },
+        body: JSON.stringify({
+          query: `
+                    query {
+                      me {
+                        name,
+                        profilePicture
+                      }
+                    }
+                `,
+        }),
+      })
+    ).json();
+
+    return { name, picture: profilePicture };
+  }
+
   async customFields() {
     return [
       {

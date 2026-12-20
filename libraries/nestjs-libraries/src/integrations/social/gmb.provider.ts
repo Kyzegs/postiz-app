@@ -15,6 +15,7 @@ import {
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
 import * as process from 'node:process';
 import dayjs from 'dayjs';
+import { Integration } from '@prisma/client';
 import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
 import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
 import { GmbSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/gmb.settings.dto';
@@ -161,6 +162,22 @@ export class GmbProvider extends SocialAbstract implements SocialProvider {
       picture: data?.picture || '',
       username: '',
     };
+  }
+
+  async fetchProfile(integration: Integration) {
+    const { name, picture } = await this.fetchPageInformation(
+      integration.token,
+      {
+        id: integration.internalId,
+        accountName: integration.internalId.split('/locations/')[0],
+        locationName: integration.internalId.slice(
+          integration.internalId.indexOf('locations/')
+        ),
+      }
+    );
+
+    // a failed lookup returns 'Unnamed Location', keep the stored name then
+    return { name: name === 'Unnamed Location' ? undefined : name, picture };
   }
 
   async generateAuthUrl() {

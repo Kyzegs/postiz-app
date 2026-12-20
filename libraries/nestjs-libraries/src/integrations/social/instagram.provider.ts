@@ -123,6 +123,17 @@ export class InstagramProvider
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const [accessToken] = integration.token.split('___');
+    const { name, profile_picture_url } = await (
+      await fetch(
+        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${integration.internalId}?fields=name,profile_picture_url&access_token=${accessToken}`
+      )
+    ).json();
+
+    return { name, picture: profile_picture_url };
+  }
+
   public override handleErrors(
     body: string,
     status: number

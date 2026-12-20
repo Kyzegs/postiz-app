@@ -80,6 +80,14 @@ export class FarcasterProvider
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const {
+      users: [user],
+    } = await client.fetchBulkUsers({ fids: [Number(integration.internalId)] });
+
+    return { name: user?.display_name, picture: user?.pfp_url };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(17);
     return {

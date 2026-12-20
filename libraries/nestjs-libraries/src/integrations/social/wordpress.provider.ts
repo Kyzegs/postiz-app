@@ -64,6 +64,19 @@ export class WordpressProvider
       username: '',
     };
   }
+
+  async fetchProfile(integration: Integration) {
+    const { name, avatar_urls } = await this.wpGet(
+      integration.token,
+      '/wp-json/wp/v2/users/me'
+    );
+    const biggestImage = Math.max(
+      0,
+      ...Object.keys(avatar_urls || {}).map(Number)
+    );
+
+    return { name, picture: avatar_urls?.[String(biggestImage)] };
+  }
   override handleErrors(
     body: string
   ):

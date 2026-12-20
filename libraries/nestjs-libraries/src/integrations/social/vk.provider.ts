@@ -79,6 +79,23 @@ export class VkProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const formData = new FormData();
+    formData.append('client_id', process.env.VK_ID!);
+    formData.append('access_token', integration.token);
+
+    const {
+      user: { first_name, last_name, avatar },
+    } = await (
+      await this.fetch('https://id.vk.ru/oauth2/user_info', {
+        method: 'POST',
+        body: formData,
+      })
+    ).json();
+
+    return { name: first_name + ' ' + last_name, picture: avatar };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(32);
     const codeVerifier = randomBytes(64).toString('base64url');

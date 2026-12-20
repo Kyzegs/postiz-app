@@ -62,6 +62,15 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const user = await this.findRelayInformation(integration.internalId);
+
+    return {
+      name: user.display_name || user.displayName || user.name,
+      picture: user.picture,
+    };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(17);
     return {

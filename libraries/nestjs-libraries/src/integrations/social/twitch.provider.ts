@@ -54,6 +54,11 @@ export class TwitchProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, picture } = await this.getUserInfo(integration.token);
+    return { name, picture };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(32);
 

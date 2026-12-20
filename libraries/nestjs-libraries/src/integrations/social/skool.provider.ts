@@ -80,6 +80,23 @@ export class SkoolProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { client_id, auth_token } = this.getCookies(integration);
+    const data = await (
+      await fetch('https://api2.skool.com/self', {
+        method: 'GET',
+        headers: {
+          Cookie: `auth_token=${auth_token}; client_id=${client_id}`,
+        },
+      })
+    ).json();
+
+    return {
+      name: [data.first_name, data.last_name].filter(Boolean).join(' '),
+      picture: data.metadata?.picture_profile,
+    };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

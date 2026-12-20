@@ -142,6 +142,32 @@ export class LemmyProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  // No new login here (Lemmy rate limits it): the stored jwt is enough
+  async fetchProfile(integration: Integration) {
+    const { service } = JSON.parse(
+      AuthService.fixedDecryption(integration.customInstanceDetails!)
+    );
+
+    const user = await (
+      await this.fetch(
+        `${service}/api/v3/user?person_id=${integration.internalId}`,
+        {
+          // @ts-ignore - undici-only option; blocks SSRF to internal IPs
+          dispatcher: getSsrfSafeDispatcher(),
+          headers: {
+            Authorization: `Bearer ${integration.token}`,
+          },
+        }
+      )
+    ).json();
+
+    return {
+      name:
+        user.person_view.person.display_name || user.person_view.person.name,
+      picture: user.person_view.person.avatar,
+    };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

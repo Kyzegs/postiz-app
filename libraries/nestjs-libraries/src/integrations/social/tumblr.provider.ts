@@ -269,6 +269,15 @@ export class TumblrProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, picture } = await this.fetchPageInformation(
+      integration.token,
+      { id: integration.internalId }
+    );
+
+    return { name, picture };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     const redirectUri = this.redirectUri();
