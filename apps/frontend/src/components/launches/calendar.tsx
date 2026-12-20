@@ -69,7 +69,12 @@ import {
   newDayjs,
 } from '@gitroom/frontend/components/layout/set.timezone';
 import { Button } from '@gitroom/react/form/button';
-import { ChevronUpIcon } from '@gitroom/frontend/components/ui/icons';
+import {
+  ChevronUpIcon,
+  PencilIcon,
+  TrashIcon,
+} from '@gitroom/frontend/components/ui/icons';
+import { VideoOrImage } from '@gitroom/react/helpers/video.or.image';
 
 // Extend dayjs with necessary plugins
 extend(isSameOrAfter);
@@ -733,34 +738,43 @@ export const ListView = () => {
   return (
     <div className="flex flex-col gap-[10px] flex-1 relative">
       <div className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
-        {groupedPosts.map(([dateKey, datePosts]) => (
-          <Fragment key={dateKey}>
-            <div className="text-center text-[14px] min-h-[21px] text-textColor font-[500] mt-[10px]">
-              {newDayjs(dateKey).format(isUSCitizen() ? 'dddd, MMMM D, YYYY' : 'dddd, D MMMM YYYY')}
-            </div>
-            <div className="flex flex-col gap-[10px] mb-[20px] px-[10px]">
-              {datePosts.map((post) => (
-                <CalendarItem
-                  key={post.id}
-                  display="day"
-                  isBeforeNow={false}
-                  date={fromUtc(post.publishDate)}
-                  state={post.state}
-                  statistics={openStatistics(post.id)}
-                  missingRelease={openMissingRelease(post.id)}
-                  openPost={openPost(post)}
-                  editPost={editPost(post, false)}
-                  duplicatePost={editPost(post, true)}
-                  copyDebugJson={user?.isSuperAdmin ? copyDebugJson(post) : undefined}
-                  post={post}
-                  integrations={integrations}
-                  deletePost={deletePost(post)}
-                  showTime={true}
-                />
-              ))}
-            </div>
-          </Fragment>
-        ))}
+        <div className="w-full max-w-[960px] mx-auto flex flex-col px-[20px] mobile:px-[10px]">
+          {groupedPosts.map(([dateKey, datePosts]) => (
+            <Fragment key={dateKey}>
+              <div className="text-[18px] font-[600] text-textColor mt-[24px] mb-[16px]">
+                {newDayjs(dateKey).format('dddd')},{' '}
+                <span className="text-textColor/50">
+                  {newDayjs(dateKey).format(
+                    newDayjs(dateKey).isSame(newDayjs(), 'year')
+                      ? isUSCitizen()
+                        ? 'MMMM D'
+                        : 'D MMMM'
+                      : isUSCitizen()
+                      ? 'MMMM D, YYYY'
+                      : 'D MMMM YYYY'
+                  )}
+                </span>
+              </div>
+              <div className="flex flex-col gap-[16px]">
+                {datePosts.map((post) => (
+                  <ListItem
+                    key={post.id}
+                    post={post}
+                    statistics={openStatistics(post.id)}
+                    missingRelease={openMissingRelease(post.id)}
+                    openPost={openPost(post)}
+                    editPost={editPost(post, false)}
+                    duplicatePost={editPost(post, true)}
+                    copyDebugJson={
+                      user?.isSuperAdmin ? copyDebugJson(post) : undefined
+                    }
+                    deletePost={deletePost(post)}
+                  />
+                ))}
+              </div>
+            </Fragment>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -1207,6 +1221,204 @@ export const CalendarColumn: FC<{
     </div>
   );
 });
+// A post of the list view: the time beside a card with the channel, the
+// content (expandable), its first media and the actions
+const ListItem: FC<{
+  post: any;
+  editPost: () => void;
+  duplicatePost: () => void;
+  copyDebugJson?: () => void;
+  deletePost: () => void;
+  statistics: () => void;
+  missingRelease?: () => void;
+  openPost: () => void;
+}> = memo((props) => {
+  const t = useT();
+  const {
+    post,
+    editPost,
+    duplicatePost,
+    copyDebugJson,
+    deletePost,
+    statistics,
+    missingRelease,
+    openPost,
+  } = props;
+  const { disableXAnalytics } = useVariables();
+  const [expanded, setExpanded] = useState(false);
+  const content =
+    stripHtmlValidation('none', post.content, false, true, false) ||
+    t('no_content', 'no content');
+  const media = useMemo(() => {
+    try {
+      return JSON.parse(post.image || '[]')?.[0]?.path as string | undefined;
+    } catch {
+      return undefined;
+    }
+  }, [post.image]);
+  const preview = useCallback(() => {
+    window.open(`/p/` + post.id + '?share=true', '_blank');
+  }, [post]);
+  const published = post.state === 'PUBLISHED' || post.state === 'ERROR';
+  const canOpenStatistics =
+    published &&
+    !!post.releaseId &&
+    !(post.integration.providerIdentifier === 'x' && disableXAnalytics) &&
+    (post.releaseId !== 'missing' || !!missingRelease);
+  const action =
+    'h-[36px] min-w-[36px] px-[10px] rounded-[8px] border border-newTableBorder flex items-center justify-center gap-[6px] text-[14px] hover:bg-boxHover transition-colors cursor-pointer';
+
+  return (
+    <div className="flex gap-[20px] mobile:flex-col mobile:gap-[8px]">
+      <div className="w-[90px] shrink-0 pt-[18px] text-[15px] text-textColor mobile:pt-0">
+        {fromUtc(post.publishDate).format(isUSCitizen() ? 'h:mm A' : 'HH:mm')}
+      </div>
+      <div
+        className={clsx(
+          'flex-1 min-w-0 rounded-[12px] border bg-newBgColorInner',
+          post.state === 'ERROR'
+            ? 'border-red-500'
+            : post.state === 'PUBLISHED'
+            ? 'border-green-500/60'
+            : 'border-newTableBorder'
+        )}
+      >
+        <div className="flex gap-[20px] p-[20px] mobile:flex-col">
+          <div className="flex-1 min-w-0 flex flex-col gap-[14px]">
+            <div className="flex items-center gap-[12px]">
+              <div className="relative shrink-0">
+                <img
+                  className="w-[36px] h-[36px] rounded-[8px]"
+                  src={post.integration.picture || '/no-picture.jpg'}
+                />
+                <PlatformIcon
+                  identifier={post.integration?.providerIdentifier}
+                  size={16}
+                  className="absolute -bottom-[4px] -end-[4px]"
+                  iconClassName="w-[16px] h-[16px] rounded-full border border-fifth"
+                  markClassName="bg-newBgColorInner"
+                />
+              </div>
+              <div className="text-[15px] font-[500] truncate">
+                {post.integration.name}
+              </div>
+              {post.state === 'DRAFT' && (
+                <div className="text-[12px] px-[8px] py-[2px] rounded-full bg-boxHover text-textColor/70">
+                  {t('draft', 'Draft')}
+                </div>
+              )}
+              {post.state === 'PUBLISHED' && (
+                <div className="text-[12px] px-[8px] py-[2px] rounded-full bg-green-500/15 text-green-500">
+                  {t('published', 'Published')}
+                </div>
+              )}
+              {post.state === 'ERROR' && (
+                <div
+                  className="text-[12px] px-[8px] py-[2px] rounded-full bg-red-500/15 text-red-500"
+                  data-tooltip-id="tooltip"
+                  data-tooltip-class-name="!max-w-[400px] break-words"
+                  data-tooltip-content={
+                    post.error ||
+                    'An error occurred while publishing this post'
+                  }
+                >
+                  {t('error', 'Error')}
+                </div>
+              )}
+            </div>
+            <div className="text-[15px] leading-[1.6] whitespace-pre-wrap break-words">
+              <span className={clsx(!expanded && 'line-clamp-3')}>
+                {content}
+              </span>
+              {content.length > 200 && (
+                <span
+                  className="text-textColor/50 hover:text-textColor cursor-pointer"
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  {expanded
+                    ? t('see_less', 'see less')
+                    : t('see_more', 'see more')}
+                </span>
+              )}
+            </div>
+            {!!post.tags?.length && (
+              <div className="flex flex-wrap gap-[6px]">
+                {post.tags.map((p: any) => (
+                  <div
+                    key={p.tag.name}
+                    className="text-[12px] px-[8px] py-[2px] rounded-full text-white text-shadow-tags"
+                    style={{ backgroundColor: p.tag.color }}
+                  >
+                    {p.tag.name}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {!!media && (
+            <div
+              className="w-[160px] h-[160px] shrink-0 rounded-[10px] overflow-hidden border border-newTableBorder cursor-pointer mobile:w-full"
+              onClick={editPost}
+            >
+              <VideoOrImage src={media} autoplay={false} />
+            </div>
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-[12px] px-[20px] py-[12px] border-t border-newTableBorder mobile:flex-col mobile:items-start">
+          <div className="text-[14px] text-textColor/60">
+            {post.createdAt &&
+              t('created_ago', 'Created {{time}}', {
+                time: fromUtc(post.createdAt).fromNow(),
+              })}
+          </div>
+          <div className="flex items-center gap-[8px]">
+            {copyDebugJson && (
+              <div className={action} onClick={copyDebugJson}>
+                <CopyDebug />
+              </div>
+            )}
+            {published &&
+              !post.intervalInDays &&
+              post.releaseURL?.startsWith('http') && (
+                <div className={action} onClick={openPost}>
+                  <OpenPost />
+                </div>
+              )}
+            {canOpenStatistics && (
+              <div
+                className={action}
+                onClick={
+                  post.releaseId === 'missing' ? missingRelease : statistics
+                }
+              >
+                <Statistics />
+              </div>
+            )}
+            <div className={action} onClick={preview}>
+              <Preview />
+            </div>
+            <div className={action} onClick={duplicatePost}>
+              <Duplicate />
+            </div>
+            <div className={action} onClick={editPost}>
+              <PencilIcon size={15} />
+              {t('edit', 'Edit')}
+            </div>
+            <div
+              className={clsx(action, 'text-red-500')}
+              onClick={deletePost}
+              data-tooltip-id="tooltip"
+              data-tooltip-content={t('delete_post', 'Delete Post')}
+            >
+              <TrashIcon size={15} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export const CalendarItem: FC<{
   date: dayjs.Dayjs;
   isBeforeNow: boolean;

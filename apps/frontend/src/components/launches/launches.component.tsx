@@ -7,7 +7,10 @@ import {
 } from '@gitroom/frontend/components/launches/add.provider.component';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { capitalize, groupBy, orderBy } from 'lodash';
-import { CalendarWeekProvider } from '@gitroom/frontend/components/launches/calendar.context';
+import {
+  CalendarWeekProvider,
+  useCalendar,
+} from '@gitroom/frontend/components/launches/calendar.context';
 import { Filters } from '@gitroom/frontend/components/launches/filters';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
@@ -355,6 +358,21 @@ export const MenuComponent: FC<
   const user = useUser();
   const t = useT();
   const reconnectSuggested = useReconnectSuggested('calendar');
+  const calendar = useCalendar();
+  // the channel's posts, in the list view
+  const showChannel = useCallback(() => {
+    if (integration.refreshNeeded || integration.inBetweenSteps) {
+      return;
+    }
+    calendar.setFilters({
+      startDate: calendar.startDate,
+      endDate: calendar.endDate,
+      display: 'list',
+      customer: calendar.customer,
+    });
+    calendar.setListPage(0);
+    calendar.setSelectedChannels([integration.id]);
+  }, [calendar, integration]);
   const [collected, drag, dragPreview] = useDrag(() => ({
     type: 'menu',
     item: {
@@ -424,10 +442,11 @@ export const MenuComponent: FC<
           </div>
         )}
         <ImageWithFallback
+          onClick={showChannel}
           fallbackSrc={'/no-picture.jpg'}
           src={integration.picture || '/no-picture.jpg'}
           className={clsx(
-            'rounded-[8px] min-w-[36px] min-h-[36px]',
+            'rounded-[8px] min-w-[36px] min-h-[36px] cursor-pointer',
             isBrandMark(integration.identifier) &&
               integration.disabled &&
               'opacity-50'
@@ -467,8 +486,9 @@ export const MenuComponent: FC<
             }
           : {})}
         role="Handle"
+        onClick={showChannel}
         className={clsx(
-          'group-[.sidebar]:hidden flex-1 whitespace-nowrap text-ellipsis overflow-hidden cursor-move',
+          'group-[.sidebar]:hidden flex-1 whitespace-nowrap text-ellipsis overflow-hidden cursor-pointer',
           integration.disabled && 'opacity-50'
         )}
       >
