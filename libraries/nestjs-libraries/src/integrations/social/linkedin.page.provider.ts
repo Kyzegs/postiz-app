@@ -99,6 +99,15 @@ export class LinkedinPageProvider
     };
   }
 
+  override async fetchProfile(integration: Integration) {
+    const { name, picture } = await this.fetchPageInformation(
+      integration.token,
+      { page: integration.internalId }
+    );
+
+    return { name, picture };
+  }
+
   override async addComment(
     integration: Integration,
     originalIntegration: Integration,

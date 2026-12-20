@@ -71,6 +71,29 @@ export class ListmonkProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const body: { url: string; username: string; password: string } =
+      JSON.parse(
+        AuthService.fixedDecryption(integration.customInstanceDetails!)
+      );
+
+    const auth = Buffer.from(`${body.username}:${body.password}`).toString(
+      'base64'
+    );
+
+    const { data } = await (
+      await this.fetch(body.url + '/api/settings', {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: 'Basic ' + auth,
+        },
+      })
+    ).json();
+
+    return { name: data['app.site_name'], picture: data['app.logo_url'] };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

@@ -464,6 +464,17 @@ export class XProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const client = await this.getClient(integration.token);
+    const {
+      data: { profile_image_url, name },
+    } = await client.v2.me({
+      'user.fields': ['profile_image_url', 'name'],
+    });
+
+    return { name, picture: profile_image_url };
+  }
+
   private oauth2Client() {
     return new TwitterApi({
       clientId: process.env.X_CLIENT_ID!,

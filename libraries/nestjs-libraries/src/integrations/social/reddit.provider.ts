@@ -163,6 +163,18 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, icon_img } = await (
+      await this.fetch('https://oauth.reddit.com/api/v1/me', {
+        headers: {
+          Authorization: `Bearer ${integration.token}`,
+        },
+      })
+    ).json();
+
+    return { name, picture: icon_img?.split?.('?')?.[0] };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     const codeVerifier = makeSecureId(30);

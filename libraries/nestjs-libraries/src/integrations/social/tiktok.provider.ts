@@ -340,6 +340,26 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const {
+      data: {
+        user: { avatar_url, display_name },
+      },
+    } = await (
+      await fetch(
+        'https://open.tiktokapis.com/v2/user/info/?fields=open_id,avatar_url,display_name,union_id,username',
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${integration.token}`,
+          },
+        }
+      )
+    ).json();
+
+    return { name: display_name, picture: avatar_url };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(16);
 

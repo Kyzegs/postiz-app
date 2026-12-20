@@ -56,6 +56,18 @@ export class DevToProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, profile_image } = await (
+      await fetch('https://dev.to/api/users/me', {
+        headers: {
+          'api-key': integration.token,
+        },
+      })
+    ).json();
+
+    return { name, picture: profile_image };
+  }
+
   async customFields() {
     return [
       {

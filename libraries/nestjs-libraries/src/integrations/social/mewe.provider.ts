@@ -80,6 +80,22 @@ export class MeweProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  // Only the name: the picture is not taken from MeWe at connect either
+  async fetchProfile(integration: Integration) {
+    const profile = await (
+      await fetch(`${this.meweHost}/api/dev/me`, {
+        method: 'GET',
+        headers: this.authHeaders(integration.token),
+      })
+    ).json();
+
+    return {
+      name:
+        profile.name ||
+        `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
+    };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

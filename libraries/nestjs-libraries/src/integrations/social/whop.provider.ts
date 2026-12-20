@@ -103,6 +103,19 @@ export class WhopProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const userInfo = await (
+      await fetch('https://api.whop.com/oauth/userinfo', {
+        headers: { Authorization: `Bearer ${integration.token}` },
+      })
+    ).json();
+
+    return {
+      name: userInfo.name || userInfo.preferred_username,
+      picture: userInfo.picture,
+    };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     const codeVerifier = randomBytes(32).toString('base64url');

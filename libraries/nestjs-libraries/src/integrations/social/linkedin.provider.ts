@@ -193,6 +193,18 @@ export class LinkedinProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, picture } = await (
+      await fetch('https://api.linkedin.com/v2/userinfo', {
+        headers: {
+          Authorization: `Bearer ${integration.token}`,
+        },
+      })
+    ).json();
+
+    return { name, picture };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     const codeVerifier = makeSecureId(30);

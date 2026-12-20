@@ -216,6 +216,19 @@ export class PinterestProvider
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { profile_image, username } = await (
+      await fetch('https://api.pinterest.com/v5/user_account', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${integration.token}`,
+        },
+      })
+    ).json();
+
+    return { name: username, picture: profile_image };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

@@ -16,6 +16,7 @@ import { DribbbleDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-sett
 import mime from 'mime-types';
 import { DiscordDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/discord.dto';
 import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
+import { Integration } from '@prisma/client';
 
 export class DribbbleProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 3; // Dribbble has moderate API limits
@@ -88,6 +89,19 @@ export class DribbbleProvider extends SocialAbstract implements SocialProvider {
       picture: profile_image || '',
       username,
     };
+  }
+
+  async fetchProfile(integration: Integration) {
+    const { name, avatar_url } = await (
+      await this.fetch('https://api.dribbble.com/v2/user', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${integration.token}`,
+        },
+      })
+    ).json();
+
+    return { name, picture: avatar_url };
   }
 
   @Tool({ description: 'Teams list', dataSchema: [] })

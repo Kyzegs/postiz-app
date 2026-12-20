@@ -44,6 +44,20 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const {
+      data: { name, imageUrl },
+    } = await (
+      await fetch('https://api.medium.com/v1/me', {
+        headers: {
+          Authorization: `Bearer ${integration.token}`,
+        },
+      })
+    ).json();
+
+    return { name, picture: imageUrl };
+  }
+
   async customFields() {
     return [
       {
