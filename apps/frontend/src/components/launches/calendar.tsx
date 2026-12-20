@@ -470,14 +470,26 @@ export const DayView = () => {
           [
             ...createdPosts,
             ...integrations.flatMap((p) =>
-              p.time.flatMap((t) => ({
-                integration: p,
-                identifier: p?.identifier,
-                name: p?.name,
-                id: p?.id,
-                image: p?.picture,
-                time: (((t?.time + offset) % 1440) + 1440) % 1440,
-              }))
+              p.time
+                .map((t) => ({
+                  day: t?.day,
+                  time: (((t?.time + offset) % 1440) + 1440) % 1440,
+                }))
+                // a slot of one weekday shows when its UTC day is that weekday
+                .filter(
+                  (t) =>
+                    t.day === undefined ||
+                    day.startOf('day').add(t.time, 'minutes').utc().day() ===
+                      t.day
+                )
+                .map((t) => ({
+                  integration: p,
+                  identifier: p?.identifier,
+                  name: p?.name,
+                  id: p?.id,
+                  image: p?.picture,
+                  time: t.time,
+                }))
             ),
           ],
           (p: any) => p.time

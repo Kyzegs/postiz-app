@@ -20,7 +20,8 @@ import {
 import { GetPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.dto';
 import { GetPostsListDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.list.dto';
 import { SearchPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/search.posts.dto';
-import { groupBy, shuffle, uniqBy } from 'lodash';
+import { groupBy, minBy, shuffle, uniqBy } from 'lodash';
+import { IntegrationValidateTimeDto } from '@gitroom/nestjs-libraries/dtos/integrations/integration.time.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateGeneratedPostsDto } from '@gitroom/nestjs-libraries/dtos/generator/create.generated.posts.dto';
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
@@ -1694,9 +1695,10 @@ export class PostsService {
     );
     return this.findFreeDateTimeRecursive(
       orgId,
-      findTimes.length ? findTimes : [120, 400, 700],
+      findTimes.length ? findTimes : [{ time: 120 }, { time: 400 }, { time: 700 }],
       dayjs.utc().startOf('day'),
-      0
+      0,
+      integrationId
     );
   }
 
@@ -1711,41 +1713,49 @@ export class PostsService {
 
   private async findFreeDateTimeRecursive(
     orgId: string,
-    times: number[],
+    times: IntegrationValidateTimeDto[],
     date: dayjs.Dayjs,
-    daysChecked: number
+    daysChecked: number,
+    integrationId?: string
   ): Promise<string> {
     // stop searching after a year so an empty times list can never recurse forever
     if (daysChecked > 365) {
       return date
         .clone()
-        .add(times[0] || 0, 'minutes')
+        .add(times[0]?.time || 0, 'minutes')
         .format('YYYY-MM-DDTHH:mm:00');
     }
 
-    const list = await this._postRepository.getPostsCountsByDates(
-      orgId,
-      times,
-      date
+    // a slot with a day is only on that weekday (of the UTC day it starts on)
+    const daySlots = times.filter(
+      (slot) => slot.day === undefined || slot.day === date.day()
     );
+    const list = daySlots.length
+      ? await this._postRepository.getPostsCountsByDates(
+          orgId,
+          daySlots,
+          date,
+          integrationId
+        )
+      : [];
 
     if (!list.length) {
       return this.findFreeDateTimeRecursive(
         orgId,
         times,
         date.add(1, 'day'),
-        daysChecked + 1
+        daysChecked + 1,
+        integrationId
       );
     }
 
-    const num = list.reduce<null | number>((prev, curr) => {
-      if (prev === null || prev > curr) {
-        return curr;
-      }
-      return prev;
-    }, null) as number;
+    // the earliest free slot, at a random minute of its window still to come
+    const slot = minBy(list, (p) => p.time)!;
+    const from = Math.max(slot.time, dayjs.utc().diff(date, 'minutes') + 1);
+    const to = slot.time + (slot.window || 1);
+    const minute = from + Math.floor(Math.random() * (to - from));
 
-    return date.clone().add(num, 'minutes').format('YYYY-MM-DDTHH:mm:00');
+    return date.clone().add(minute, 'minutes').format('YYYY-MM-DDTHH:mm:00');
   }
 
   async getComments(previewId: string) {

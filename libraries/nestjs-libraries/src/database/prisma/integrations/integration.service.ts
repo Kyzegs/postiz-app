@@ -21,10 +21,13 @@ import {
   NotEnoughScopes,
   RefreshToken,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { IntegrationTimeDto } from '@gitroom/nestjs-libraries/dtos/integrations/integration.time.dto';
+import {
+  IntegrationTimeDto,
+  IntegrationValidateTimeDto,
+} from '@gitroom/nestjs-libraries/dtos/integrations/integration.time.dto';
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { PlugDto } from '@gitroom/nestjs-libraries/dtos/plugs/plug.dto';
-import { difference, uniq } from 'lodash';
+import { difference, uniqBy } from 'lodash';
 import utc from 'dayjs/plugin/utc';
 import { AutopostRepository } from '@gitroom/nestjs-libraries/database/prisma/autopost/autopost.repository';
 import { RefreshIntegrationService } from '@gitroom/nestjs-libraries/integrations/refresh.integration.service';
@@ -1397,20 +1400,18 @@ export class IntegrationService {
   async findFreeDateTime(
     orgId: string,
     integrationsId?: string
-  ): Promise<number[]> {
+  ): Promise<IntegrationValidateTimeDto[]> {
     const findTimes = await this._integrationRepository.getPostingTimes(
       orgId,
       integrationsId
     );
-    return uniq(
-      findTimes.reduce((all: any, current: any) => {
-        return [
-          ...all,
-          ...JSON.parse(current.postingTimes).map(
-            (p: { time: number }) => p.time
-          ),
-        ];
-      }, [] as number[])
+    return uniqBy(
+      findTimes.flatMap((current) =>
+        (JSON.parse(current.postingTimes) as IntegrationValidateTimeDto[]).map(
+          ({ time, day, window }) => ({ time, day, window })
+        )
+      ),
+      ({ time, day, window }) => `${time}:${day}:${window}`
     );
   }
 }

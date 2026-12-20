@@ -84,6 +84,7 @@ type XPendingData = {
 )
 export class XProvider extends SocialAbstract implements SocialProvider {
   identifier = 'x';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [9, 12, 17] };
   name = 'X';
   isBetweenSteps = false;
   scopes = [] as string[];

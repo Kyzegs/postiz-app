@@ -118,7 +118,10 @@ export interface Integrations {
   refreshProfile?: boolean;
   time: {
     time: number;
+    day?: number;
+    window?: number;
   }[];
+  bestTimes?: { days: number[]; hours: number[] };
   customer?: {
     name?: string;
     id?: string;

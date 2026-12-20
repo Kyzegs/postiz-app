@@ -177,6 +177,7 @@ export class IntegrationsController {
             display: p.profile,
             type: p.type,
             time: JSON.parse(p.postingTimes),
+            bestTimes: findIntegration?.bestTimes,
             changeProfilePicture: !!findIntegration?.changeProfilePicture,
             changeNickName: !!findIntegration?.changeNickname,
             refreshProfile: !!findIntegration?.fetchProfile,

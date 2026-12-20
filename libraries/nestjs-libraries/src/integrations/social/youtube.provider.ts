@@ -66,6 +66,7 @@ const clientAndYoutube = () => {
 export class YoutubeProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 200; // YouTube has strict upload quotas
   identifier = 'youtube';
+  bestTimes = { days: [4, 5, 6, 0, 3, 2, 1], hours: [15, 18, 12] };
   name = 'YouTube';
   isBetweenSteps = true;
   // The Analytics API has no lookback limit, so the previous period loads too

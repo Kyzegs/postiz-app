@@ -35,6 +35,7 @@ type MastodonPendingData = {
 export class MastodonProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 10; // Mastodon limits are per user, not per app
   identifier = 'mastodon';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [10, 14, 19] };
   name = 'Mastodon';
   isBetweenSteps = false;
   scopes = ['write:statuses', 'profile', 'write:media'];

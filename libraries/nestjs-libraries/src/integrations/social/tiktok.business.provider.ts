@@ -38,6 +38,7 @@ export class TiktokBusinessProvider
   implements SocialProvider
 {
   identifier = 'tiktok-business';
+  bestTimes = { days: [2, 4, 5, 3, 1, 6, 0], hours: [18, 21, 14] };
   name = 'TikTok';
   isBetweenSteps = false;
   convertToJPEG = true;
