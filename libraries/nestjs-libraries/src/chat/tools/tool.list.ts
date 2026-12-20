@@ -11,6 +11,8 @@ import { ClippingWidgetTicketTool } from '@gitroom/nestjs-libraries/chat/tools/c
 import { GenerateImageTool } from '@gitroom/nestjs-libraries/chat/tools/generate.image.tool';
 import { IntegrationListTool } from '@gitroom/nestjs-libraries/chat/tools/integration.list.tool';
 import { GroupListTool } from '@gitroom/nestjs-libraries/chat/tools/group.list.tool';
+import { IntegrationTimeSlotsTool } from '@gitroom/nestjs-libraries/chat/tools/integration.time.slots.tool';
+import { IntegrationSetTimeSlotsTool } from '@gitroom/nestjs-libraries/chat/tools/integration.set.time.slots.tool';
 import { IntegrationConnectTool } from '@gitroom/nestjs-libraries/chat/tools/integration.connect.tool';
 import { UploadFromUrlTool } from '@gitroom/nestjs-libraries/chat/tools/upload.from.url.tool';
 import { MediaListTool } from '@gitroom/nestjs-libraries/chat/tools/media.list.tool';
@@ -28,6 +30,8 @@ import { UploadWidgetStatusTool } from '@gitroom/nestjs-libraries/chat/tools/upl
 export const toolList = [
   IntegrationListTool,
   GroupListTool,
+  IntegrationTimeSlotsTool,
+  IntegrationSetTimeSlotsTool,
   IntegrationConnectTool,
   IntegrationValidationTool,
   IntegrationTriggerTool,
