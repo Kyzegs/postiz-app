@@ -225,8 +225,21 @@ export const CalendarWeekProvider: FC<{
     display,
   });
 
+  // channels of another customer don't stay selected (a sidebar click picks
+  // its channel and the customer it fits in together)
   useEffect(() => {
-    setSelectedChannels(null);
+    setListPage(0);
+    setSelectedChannelsRaw((selected) =>
+      selected?.length &&
+      (!filters.customer ||
+        selected.every(
+          (id) =>
+            integrations.find((p) => p.id === id)?.customer?.id ===
+            filters.customer
+        ))
+        ? selected
+        : null
+    );
   }, [filters.customer]);
 
   const params = useMemo(() => {

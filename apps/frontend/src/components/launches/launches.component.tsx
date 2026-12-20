@@ -364,13 +364,18 @@ export const MenuComponent: FC<
     if (integration.refreshNeeded || integration.inBetweenSteps) {
       return;
     }
+    // a channel of another customer shows with all the customers
+    const customer = calendar.integrations.find((p) => p.id === integration.id)
+      ?.customer?.id;
     calendar.setFilters({
       startDate: calendar.startDate,
       endDate: calendar.endDate,
       display: 'list',
-      customer: calendar.customer,
+      customer:
+        calendar.customer && customer !== calendar.customer
+          ? null
+          : calendar.customer,
     });
-    calendar.setListPage(0);
     calendar.setSelectedChannels([integration.id]);
   }, [calendar, integration]);
   const [collected, drag, dragPreview] = useDrag(() => ({

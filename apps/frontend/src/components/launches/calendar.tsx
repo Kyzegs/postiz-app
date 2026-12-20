@@ -5,7 +5,9 @@ import React, {
   Fragment,
   memo,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -755,7 +757,7 @@ export const ListView = () => {
             <Fragment key={dateKey}>
               <div className="text-[18px] font-[600] text-textColor mt-[24px] mb-[16px]">
                 {newDayjs(dateKey).format('dddd')},{' '}
-                <span className="text-textColor/50">
+                <span className="text-newTextColor/50">
                   {newDayjs(dateKey).format(
                     newDayjs(dateKey).isSame(newDayjs(), 'year')
                       ? isUSCitizen()
@@ -1258,12 +1260,23 @@ const ListItem: FC<{
   } = props;
   const { disableXAnalytics } = useVariables();
   const [expanded, setExpanded] = useState(false);
+  // "see more" only when the clamp hides something
+  const [clamped, setClamped] = useState(false);
+  const contentRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = contentRef.current;
+    if (el && !expanded) {
+      setClamped(el.scrollHeight > el.clientHeight);
+    }
+  }, [post.content, expanded]);
   const content =
     stripHtmlValidation('none', post.content, false, true, false) ||
     t('no_content', 'no content');
   const media = useMemo(() => {
     try {
-      return JSON.parse(post.image || '[]')?.[0]?.path as string | undefined;
+      // a video has a thumbnail picture, which shows better than the video
+      const first = JSON.parse(post.image || '[]')?.[0];
+      return (first?.thumbnail || first?.path) as string | undefined;
     } catch {
       return undefined;
     }
@@ -1315,7 +1328,7 @@ const ListItem: FC<{
                 {post.integration.name}
               </div>
               {post.state === 'DRAFT' && (
-                <div className="text-[12px] px-[8px] py-[2px] rounded-full bg-boxHover text-textColor/70">
+                <div className="text-[12px] px-[8px] py-[2px] rounded-full bg-boxHover text-newTextColor/70">
                   {t('draft', 'Draft')}
                 </div>
               )}
@@ -1339,12 +1352,15 @@ const ListItem: FC<{
               )}
             </div>
             <div className="text-[15px] leading-[1.6] whitespace-pre-wrap break-words">
-              <span className={clsx(!expanded && 'line-clamp-3')}>
+              <span
+                ref={contentRef}
+                className={clsx(!expanded && 'line-clamp-3')}
+              >
                 {content}
               </span>
-              {content.length > 200 && (
+              {(clamped || expanded) && (
                 <span
-                  className="text-textColor/50 hover:text-textColor cursor-pointer"
+                  className="text-newTextColor/50 hover:text-textColor cursor-pointer"
                   onClick={() => setExpanded(!expanded)}
                 >
                   {expanded
@@ -1372,18 +1388,22 @@ const ListItem: FC<{
               className="w-[160px] h-[160px] shrink-0 rounded-[10px] overflow-hidden border border-newTableBorder cursor-pointer mobile:w-full"
               onClick={editPost}
             >
-              <VideoOrImage src={media} autoplay={false} />
+              <VideoOrImage
+                src={media}
+                autoplay={false}
+                videoClassName="object-cover"
+              />
             </div>
           )}
         </div>
         <div className="flex items-center justify-between gap-[12px] px-[20px] py-[12px] border-t border-newTableBorder mobile:flex-col mobile:items-start">
-          <div className="text-[14px] text-textColor/60">
+          <div className="text-[14px] text-newTextColor/60">
             {post.createdAt &&
               t('created_ago', 'Created {{time}}', {
                 time: fromUtc(post.createdAt).fromNow(),
               })}
           </div>
-          <div className="flex items-center gap-[8px]">
+          <div className="flex flex-wrap items-center gap-[8px]">
             {copyDebugJson && (
               <div className={action} onClick={copyDebugJson}>
                 <CopyDebug />
