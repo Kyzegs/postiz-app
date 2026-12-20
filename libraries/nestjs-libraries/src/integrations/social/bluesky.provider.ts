@@ -302,6 +302,13 @@ export class BlueskyProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const agent = await this.getAgent(integration);
+    const { data } = await agent.getProfile({ actor: integration.internalId });
+
+    return { name: data.displayName || data.handle, picture: data.avatar };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

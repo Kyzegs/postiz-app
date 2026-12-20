@@ -130,6 +130,16 @@ export class IntegrationsController {
     return this._integrationService.updateCustomName(org.id, id, body.name);
   }
 
+  @Post('/:id/refresh-profile')
+  async refreshProfile(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string
+  ) {
+    return {
+      refreshed: await this._integrationService.refreshProfile(org.id, id),
+    };
+  }
+
   @Get('/list')
   async getIntegrationList(@GetOrgFromRequest() org: Organization) {
     const list = await this._integrationService.getIntegrationsList(org.id);
@@ -169,6 +179,7 @@ export class IntegrationsController {
             time: JSON.parse(p.postingTimes),
             changeProfilePicture: !!findIntegration?.changeProfilePicture,
             changeNickName: !!findIntegration?.changeNickname,
+            refreshProfile: !!findIntegration?.fetchProfile,
             analyticsDays: findIntegration?.analyticsDays?.() || [],
             customer: p.customer,
             additionalSettings: p.additionalSettings || '[]',

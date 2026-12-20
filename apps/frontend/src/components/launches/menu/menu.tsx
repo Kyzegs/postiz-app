@@ -399,6 +399,26 @@ export const Menu: FC<{
     toast.show(t('channel_name_reset', 'Channel name reset'), 'success');
     setShow(false);
   }, [id, t]);
+  const refreshProfile = useCallback(async () => {
+    setShow(false);
+    const { refreshed } = await (
+      await fetch(`/integrations/${id}/refresh-profile`, {
+        method: 'POST',
+      })
+    ).json();
+    if (!refreshed) {
+      toast.show(
+        t(
+          'channel_info_not_refreshed',
+          'Could not refresh the channel info, try reconnecting the channel'
+        ),
+        'warning'
+      );
+      return;
+    }
+    mutate();
+    toast.show(t('channel_info_refreshed', 'Channel info refreshed'), 'success');
+  }, [id, t]);
   const updateCredentials = useCallback(() => {
     modal.openModal({
       title: t('custom_url', 'Custom URL'),
@@ -659,6 +679,31 @@ export const Menu: FC<{
               </div>
               <div className="text-[14px]">
                 {t('reset_channel_name', 'Reset to original name')}
+              </div>
+            </div>
+          )}
+          {findIntegration?.refreshProfile &&
+            !findIntegration?.refreshNeeded && (
+            <div
+              className="flex gap-[12px] items-center py-[8px] px-[10px]"
+              onClick={refreshProfile}
+            >
+              <div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width={18}
+                  height={18}
+                  viewBox="0 0 32 32"
+                  fill="none"
+                >
+                  <path
+                    d="M28 16C28 19.1826 26.7357 22.2348 24.4853 24.4853C22.2348 26.7357 19.1826 28 16 28C12.9 28 9.92 26.81 7.7 24.68C7.51 24.5 7.4 24.24 7.39 23.98C7.38 23.71 7.48 23.45 7.66 23.26C7.84 23.07 8.1 22.96 8.36 22.95C8.63 22.94 8.89 23.04 9.08 23.22C10.51 24.59 12.31 25.5 14.26 25.85C16.21 26.2 18.22 25.96 20.03 25.17C21.85 24.38 23.39 23.07 24.46 21.41C25.53 19.74 26.08 17.8 26.04 15.82C26 13.84 25.38 11.92 24.25 10.29C23.12 8.67 21.53 7.42 19.69 6.7C17.84 5.98 15.83 5.82 13.89 6.24C11.96 6.67 10.19 7.66 8.82 9.09L6.41 11.5H10C10.27 11.5 10.52 11.61 10.71 11.79C10.89 11.98 11 12.23 11 12.5C11 12.77 10.89 13.02 10.71 13.21C10.52 13.39 10.27 13.5 10 13.5H4C3.73 13.5 3.48 13.39 3.29 13.21C3.11 13.02 3 12.77 3 12.5V6.5C3 6.23 3.11 5.98 3.29 5.79C3.48 5.61 3.73 5.5 4 5.5C4.27 5.5 4.52 5.61 4.71 5.79C4.89 5.98 5 6.23 5 6.5V10.09L7.39 7.7C9.05 5.98 11.19 4.79 13.53 4.28C15.87 3.77 18.31 3.97 20.53 4.86C22.76 5.75 24.66 7.29 26 9.27C27.33 11.26 28.03 13.61 28 16Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </div>
+              <div className="text-[14px]">
+                {t('refresh_channel_info', 'Refresh channel info')}
               </div>
             </div>
           )}

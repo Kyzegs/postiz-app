@@ -296,6 +296,12 @@ export interface SocialProvider
     accessToken: string,
     data: any
   ): Promise<FetchPageInformationResult>;
+  // The channel's name and picture as the platform has them now: what
+  // "Refresh channel info" saves (a picture missing since the connect, a
+  // renamed account). Without it the channel only updates on a reconnect
+  fetchProfile?(
+    integration: Integration
+  ): Promise<{ name?: string; picture?: string }>;
   // Automations: the platform webhooks of comments and messages
   grantedScopes?(integration: Integration): Promise<string[] | undefined>; // The permissions the channel's token has now, asked from the platform: fills them for channels connected before they were saved
   automationWebhookGroup?: string; // Providers with the same group share one webhook callback and take each other's deliveries, so they must read the same payload format (Meta apps have a single Instagram callback for Facebook Login and Instagram Login)

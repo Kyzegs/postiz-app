@@ -343,6 +343,52 @@ export class IntegrationService {
     return this._integrationRepository.updateNameAndUrl(id, name, url);
   }
 
+  // The name and picture the platform has for the channel now (a picture
+  // missing since the connect, a renamed account). A custom name stays in
+  // front of it, and a picture that can't be stored keeps the one it has
+  async refreshProfile(org: string, id: string) {
+    const integration = await this._integrationRepository.getIntegrationById(
+      org,
+      id
+    );
+    // a channel that needs a reconnect gets its profile from the reconnect
+    if (
+      !integration ||
+      integration.deletedAt ||
+      integration.refreshNeeded ||
+      integration.type !== 'social'
+    ) {
+      return false;
+    }
+
+    const profile = await this._integrationManager
+      .getSocialIntegration(integration.providerIdentifier)
+      .fetchProfile?.(integration)
+      .catch((err) => {
+        console.log('Failed to refresh channel profile:', id, err);
+        return undefined;
+      });
+
+    const picture = profile?.picture
+      ? await this.storage.uploadSimple(profile.picture).catch((err) => {
+          console.log('Failed to upload profile picture:', profile.picture, err);
+          return undefined;
+        })
+      : undefined;
+
+    if (!profile?.name && !picture) {
+      return false;
+    }
+
+    await this._integrationRepository.updateNameAndUrl(
+      id,
+      profile?.name || '',
+      picture || ''
+    );
+
+    return true;
+  }
+
   getIntegrationById(org: string, id: string) {
     return this._integrationRepository.getIntegrationById(org, id);
   }

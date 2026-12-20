@@ -63,6 +63,27 @@ export class DiscordProvider extends SocialAbstract implements SocialProvider {
       username: '',
     };
   }
+
+  // The bot posts, so its avatar is the channel's picture; a bot without one
+  // shows the application's icon instead. No name: the channel's name is the
+  // bot's nickname on that server (changeNickname), not the application's
+  async fetchProfile() {
+    const { id, icon, bot } = await (
+      await this.fetch('https://discord.com/api/applications/@me', {
+        headers: {
+          Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN_ID}`,
+        },
+      })
+    ).json();
+
+    return {
+      picture: bot?.avatar
+        ? `https://cdn.discordapp.com/avatars/${bot.id}/${bot.avatar}.png`
+        : icon
+        ? `https://cdn.discordapp.com/app-icons/${id}/${icon}.png`
+        : undefined,
+    };
+  }
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {

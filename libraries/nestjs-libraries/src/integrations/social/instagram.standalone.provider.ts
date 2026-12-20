@@ -125,6 +125,16 @@ export class InstagramStandaloneProvider
     };
   }
 
+  async fetchProfile(integration: Integration) {
+    const { name, profile_picture_url } = await (
+      await fetch(
+        `https://graph.instagram.com/${META_GRAPH_API_VERSION}/me?fields=name,profile_picture_url&access_token=${integration.token}`
+      )
+    ).json();
+
+    return { name, picture: profile_picture_url };
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(6);
     return {
