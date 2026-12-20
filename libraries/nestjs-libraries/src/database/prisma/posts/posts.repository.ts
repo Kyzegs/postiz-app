@@ -424,6 +424,9 @@ export class PostsRepository {
         select: {
           id: true,
           content: true,
+          image: true,
+          createdAt: true,
+          error: true,
           publishDate: true,
           releaseURL: true,
           releaseId: true,
