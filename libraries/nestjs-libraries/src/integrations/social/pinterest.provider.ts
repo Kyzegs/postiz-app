@@ -53,6 +53,7 @@ export class PinterestProvider
   implements SocialProvider
 {
   identifier = 'pinterest';
+  bestTimes = { days: [6, 0, 5, 4, 3, 2, 1], hours: [20, 14, 10] };
   name = 'Pinterest';
   isBetweenSteps = false;
   scopes = [

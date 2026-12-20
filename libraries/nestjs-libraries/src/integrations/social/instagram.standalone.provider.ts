@@ -36,6 +36,7 @@ export class InstagramStandaloneProvider
   implements SocialProvider
 {
   identifier = 'instagram-standalone';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [11, 18, 8] };
   name = 'Instagram\n(Standalone)';
   // one Instagram webhook callback per Meta app, for both logins
   automationWebhookGroup = 'instagram';

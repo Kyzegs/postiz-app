@@ -35,6 +35,7 @@ import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorato
 )
 export class TiktokProvider extends SocialAbstract implements SocialProvider {
   identifier = 'tiktok';
+  bestTimes = { days: [2, 4, 5, 3, 1, 6, 0], hours: [18, 21, 14] };
   name = 'Tiktok';
   isBetweenSteps = false;
   convertToJPEG = true;

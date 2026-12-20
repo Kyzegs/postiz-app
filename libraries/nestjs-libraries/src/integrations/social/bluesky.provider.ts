@@ -237,6 +237,7 @@ type BlueskyPendingData = {
 export class BlueskyProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 6; // Bluesky limits are per account and per IP
   identifier = 'bluesky';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [9, 13, 18] };
   name = 'Bluesky';
   toolTip =
     'We don’t currently support two-factor authentication. If it’s enabled on Bluesky, you’ll need to disable it.';

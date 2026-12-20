@@ -69,6 +69,7 @@ const AI_VIDEO_WAIT = 7 * 60 * 1000;
 )
 export class FacebookProvider extends SocialAbstract implements SocialProvider {
   identifier = 'facebook';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [9, 13, 16] };
   name = 'Facebook Page';
   isBetweenSteps = true;
   multiAdd = true;

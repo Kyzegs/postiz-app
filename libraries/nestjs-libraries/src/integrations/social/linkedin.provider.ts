@@ -72,6 +72,7 @@ type LinkedinPendingData = {
 )
 export class LinkedinProvider extends SocialAbstract implements SocialProvider {
   identifier = 'linkedin';
+  bestTimes = { days: [2, 3, 4, 1, 5], hours: [8, 12, 17] };
   name = 'LinkedIn';
   oneTimeToken = true;
 

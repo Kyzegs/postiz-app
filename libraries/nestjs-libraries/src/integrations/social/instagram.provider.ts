@@ -44,6 +44,7 @@ export class InstagramProvider
   implements SocialProvider
 {
   identifier = 'instagram';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [11, 18, 8] };
   name = 'Instagram\n(Facebook Business)';
   // one Instagram webhook callback per Meta app, for both logins
   automationWebhookGroup = 'instagram';

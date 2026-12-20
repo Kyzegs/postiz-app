@@ -26,6 +26,7 @@ import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorato
 )
 export class ThreadsProvider extends SocialAbstract implements SocialProvider {
   identifier = 'threads';
+  bestTimes = { days: [2, 3, 4, 1, 5, 6, 0], hours: [10, 18, 13] };
   name = 'Threads';
   isBetweenSteps = false;
   scopes = [

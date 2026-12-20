@@ -18,7 +18,8 @@ import weekOfYear from 'dayjs/plugin/weekOfYear';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import utc from 'dayjs/plugin/utc';
 import { v4 as uuidv4 } from 'uuid';
-import { capitalize } from 'lodash';
+import { capitalize, maxBy, minBy } from 'lodash';
+import { IntegrationValidateTimeDto } from '@gitroom/nestjs-libraries/dtos/integrations/integration.time.dto';
 import { CreateTagDto } from '@gitroom/nestjs-libraries/dtos/posts/create.tag.dto';
 import {
   EncryptionService,
@@ -1302,33 +1303,42 @@ export class PostsRepository {
     });
   }
 
+  // The slots of the day with a minute still to come and no post in them yet:
+  // the channel's posts when it is given, otherwise the organization's
   async getPostsCountsByDates(
     orgId: string,
-    times: number[],
-    date: dayjs.Dayjs
+    times: IntegrationValidateTimeDto[],
+    date: dayjs.Dayjs,
+    integrationId?: string
   ) {
+    const start = (slot: IntegrationValidateTimeDto) =>
+      date.clone().add(slot.time, 'minutes');
+    const end = (slot: IntegrationValidateTimeDto) =>
+      start(slot).add(slot.window || 1, 'minutes');
+
     const dates = await this._post.model.post.findMany({
       where: {
         deletedAt: null,
         organizationId: orgId,
+        ...(integrationId ? { integrationId } : {}),
         publishDate: {
-          in: times.map((time) => {
-            return date.clone().add(time, 'minutes').toDate();
-          }),
+          gte: minBy(times.map(start), (p) => p.valueOf())!.toDate(),
+          lt: maxBy(times.map(end), (p) => p.valueOf())!.toDate(),
         },
+      },
+      select: {
+        publishDate: true,
       },
     });
 
     return times.filter(
-      (time) =>
-        date.clone().add(time, 'minutes').isAfter(dayjs.utc()) &&
-        !dates.find((dateFind) => {
-          return (
-            dayjs
-              .utc(dateFind.publishDate)
-              .diff(date.clone().startOf('day'), 'minutes') == time
-          );
-        })
+      (slot) =>
+        end(slot).subtract(1, 'minute').isAfter(dayjs.utc()) &&
+        !dates.find(
+          ({ publishDate }) =>
+            !dayjs.utc(publishDate).isBefore(start(slot)) &&
+            dayjs.utc(publishDate).isBefore(end(slot))
+        )
     );
   }
 
