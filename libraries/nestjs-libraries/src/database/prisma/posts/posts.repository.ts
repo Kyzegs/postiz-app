@@ -457,7 +457,14 @@ export class PostsRepository {
     ]);
 
     return {
-      posts,
+      // the stored error stays on the row after a retry succeeds
+      posts: posts.map((post) => ({
+        ...post,
+        error:
+          post.state === 'ERROR'
+            ? this.curatedError(post.error, post.integration)
+            : null,
+      })),
       total,
       page,
       limit,
