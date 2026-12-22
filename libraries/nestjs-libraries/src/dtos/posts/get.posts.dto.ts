@@ -20,6 +20,10 @@ export class GetPostsDto {
   customer: string;
 
   @IsOptional()
+  @IsString()
+  integrationId?: string;
+
+  @IsOptional()
   @IsNumber()
   @Min(0)
   @Transform(({ value }) => parseInt(value, 10))

@@ -61,6 +61,12 @@ Pass "includeAttachments": true to also get each post's "attachments" (media alr
           .string()
           .optional()
           .describe('Optional customer (group) id to filter the channels by'),
+        integrationId: z
+          .string()
+          .optional()
+          .describe(
+            "Optional channel id from the integrationList tool, to list only that channel's posts"
+          ),
         page: z
           .number()
           .int()
@@ -142,6 +148,7 @@ Pass "includeAttachments": true to also get each post's "attachments" (media alr
               startDate: inputData.startDate,
               endDate: inputData.endDate,
               customer: inputData.customer,
+              integrationId: inputData.integrationId,
               page: inputData.page || 0,
               includeAttachments: inputData.includeAttachments,
             } as any,

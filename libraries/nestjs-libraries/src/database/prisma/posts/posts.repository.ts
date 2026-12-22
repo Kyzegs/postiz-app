@@ -246,6 +246,7 @@ export class PostsRepository {
         deletedAt: null as any,
         organizationId: orgId,
         ...(query.customer ? { customerId: query.customer } : {}),
+        ...(query.integrationId ? { id: query.integrationId } : {}),
       },
       deletedAt: null as Date | null,
       parentPostId: null as string | null,
